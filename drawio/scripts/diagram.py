@@ -118,7 +118,7 @@ class Diagram:
         self.panels.append(rect)
         self.pill(f"lp{len(self.panels)}_pill", x + 20, y - 14, title, kind, rect)
 
-    def pill(self, cid, x, y, label, kind="id", on=None, fs=15, h=28):
+    def pill(self, cid, x, y, label, kind="id", on=None, fs=16, h=30):
         """Rounded title pill. With `on=(px,py,pw,ph)` the gate checks it sits on
         that panel's top border (pill center on the border line)."""
         f, s = PAL[kind]
@@ -132,8 +132,8 @@ class Diagram:
         return w
 
     # ---------------- nodes
-    def box(self, cid, x, y, w, h, title, role=None, kind="plat", fs=16,
-            rtl=None, dashed=False, badges=None, icon=None, icon_size=30,
+    def box(self, cid, x, y, w, h, title, role=None, kind="plat", fs=18,
+            rtl=None, dashed=False, badges=None, icon=None, icon_size=34,
             row=None, contained=False, surface=False):
         """A node. Palette gate: `kind` must be a PAL key, colors come from the table only.
 
@@ -149,10 +149,10 @@ class Diagram:
         f, s = PAL[kind]
         val = _esc(title)
         if role:
-            val += "&lt;br&gt;&lt;font style='font-size:13px;color:#495057'&gt;" + _esc(role) + "&lt;/font&gt;"
+            val += "&lt;br&gt;&lt;font style='font-size:15px;color:#495057'&gt;" + _esc(role) + "&lt;/font&gt;"
         if badges:
             chips = "&amp;nbsp;&amp;nbsp;".join(
-                f"&lt;span style='color:{c};font-size:12px'&gt;{_esc(b)}&lt;/span&gt;" for b, c in badges)
+                f"&lt;span style='color:{c};font-size:13px'&gt;{_esc(b)}&lt;/span&gt;" for b, c in badges)
             val += "&lt;br&gt;" + chips
         d = "textDirection=rtl;" if rtl else ""
         va = "verticalAlign=bottom;spacingBottom=10;" if icon else "verticalAlign=middle;spacing=4;"
@@ -174,7 +174,7 @@ class Diagram:
         if row is not None:
             self.rows.setdefault(row, []).append((cid, y, h))
 
-    def icon(self, cid, name, x, y, size=30, color=ICON_COLOR):
+    def icon(self, cid, name, x, y, size=34, color=ICON_COLOR):
         """Monochrome line icon composed of native shapes. One size per level,
         one color per diagram (icons.md). Never use shape=image data URIs: they
         do not render in headless PNG export (verified on draw.io 31.x)."""
@@ -185,7 +185,7 @@ class Diagram:
         self.LATE.extend(e_cells)
         self.V.extend(v_cells)
 
-    def chip(self, cid, x, y, w, h, label, fs=14, contained=True):
+    def chip(self, cid, x, y, w, h, label, fs=15, contained=True):
         """Small neutral pill for micro-pipeline steps and in-box capability lists."""
         st = (f"rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontFamily={self.font};fontSize={fs};"
               f"fillColor=#f5f5f5;strokeColor=#999999;strokeWidth=1;align=center;verticalAlign=middle;")
@@ -206,7 +206,7 @@ class Diagram:
         if surface:
             self.flags[cid] = {"surface"}
 
-    def text(self, cid, x, y, w, h, val, fs=14, color="#495057", bold=False, align="left", rtl=None):
+    def text(self, cid, x, y, w, h, val, fs=15, color="#495057", bold=False, align="left", rtl=None):
         rtl = self.rtl if rtl is None else rtl
         d = "textDirection=rtl;" if rtl else ""
         st = (f"text;html=1;fontFamily={self.font};{d}fontSize={fs};fontColor={color};align={align};"
@@ -214,7 +214,7 @@ class Diagram:
         self.V.append(f'<mxCell id="{cid}" value="{_esc(val)}" style="{st}" vertex="1" parent="1">'
                       f'<mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>')
 
-    def note(self, cid, x, y, w, h, val, fs=14):
+    def note(self, cid, x, y, w, h, val, fs=15):
         st = (f"rounded=0;whiteSpace=wrap;html=1;fontFamily={self.font};fontSize={fs};"
               "fillColor=#fffbe6;strokeColor=#d6b656;align=left;verticalAlign=middle;spacing=6;dashed=1;")
         self.V.append(f'<mxCell id="{cid}" value="{_esc(val).replace(chr(10), "&lt;br&gt;")}" style="{st}" '
@@ -238,7 +238,7 @@ class Diagram:
         self.routes.append((cid, path, clear))
         d = "textDirection=rtl;" if self.rtl else ""
         st = (f"edgeStyle=orthogonalEdgeStyle;rounded=1;jettySize=auto;html=1;fontFamily={self.font};"
-              f"{d}fontSize=14;fontStyle={1 if label_bold else 0};"
+              f"{d}fontSize=15;fontStyle={1 if label_bold else 0};"
               f"endArrow=block;endFill=1;endSize={arrow_size};strokeWidth={width};"
               f"strokeColor={color};labelBackgroundColor=#ffffff;"
               + (f"startArrow=block;startFill=1;startSize={arrow_size};" if double else "")

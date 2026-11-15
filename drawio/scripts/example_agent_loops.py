@@ -49,7 +49,7 @@ ROWS = [
 for i, (rid, name, ic, steps) in enumerate(ROWS):
     y = 522 + i * 64
     d.row_card(f"{rid}_row", 100, y, 580, 54)
-    d.icon(f"{rid}_ic", ic, 114, y + 16, 22)
+    d.icon(f"{rid}_ic", ic, 114, y + 15, 24)
     d.text(f"{rid}_name", 144, y + 13, 130, 28, name, fs=14, bold=True, color="#222222")
     ws = [max(64, int(len(s) * 8.4) + 22) for s in steps]
     x = 660 - (sum(ws) + 18 * (len(ws) - 1))     # flow is right-aligned in the row
@@ -64,7 +64,7 @@ for i, (rid, name, ic, steps) in enumerate(ROWS):
 
 # ---------------- Orchestrator with an in-box capability list
 d.box("orch", 780, 500, 260, 300, "", kind="id")
-d.icon("orch_ic", "gear", 895, 522, 30)
+d.icon("orch_ic", "gear", 893, 518, 34)
 d.text("t_orch", 780, 556, 260, 32, "Orchestrator", fs=18, bold=True, align="center", color="#222222")
 for j, s in enumerate(["Plan & Decompose Tasks", "Manage Agent Workflows",
                        "Track Progress", "Synthesize Results"]):

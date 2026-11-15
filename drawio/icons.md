@@ -8,7 +8,7 @@ output gets that effect mechanically.
 
 1. **One style.** Stroke-only line icons (fill=none), uniform stroke weight. Never mix filled
    glyphs, emoji, logos and line icons in one diagram.
-2. **One size per level.** Node icons 28-32px (30 default), inline/row icons 20-24px (22 default).
+2. **One size per level.** Node icons 32-36px (34 default), inline/row icons 22-26px (24 default).
    Two sizes maximum per diagram, enforced by the gate in `scripts/diagram.py`.
 3. **One color.** All icons in one diagram share one dark ink (default `#1f3a5f`), independent of
    the node's fill color. Never tint an icon to match its box.

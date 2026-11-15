@@ -48,9 +48,9 @@ full-saturation fills, they read as clip-art.
 | diagram title | 24 | `fontStyle=1` (bold), `#000000` |
 | section pill / swimlane title | 15-18 | bold |
 | node label | 16-18 | **bold** (the modern default), `#222222` |
-| node secondary line (role) | 13 | regular, `#495057` |
-| edge label | 14 | bold, `#2b2b2b` |
-| micro-chip, in-box capability | 14 | regular |
+| node secondary line (role) | 15 | regular, `#495057` |
+| edge label | 15 | bold, `#2b2b2b` |
+| micro-chip, in-box capability | 15 | regular |
 
 - Nothing below **14** anywhere: the validator errors on shape labels under 14, and 12px chips
   look dirty next to 16px labels.
