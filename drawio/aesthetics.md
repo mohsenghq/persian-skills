@@ -47,15 +47,15 @@ full-saturation fills, they read as clip-art.
 |---|---|---|
 | diagram title | 24 | `fontStyle=1` (bold), `#000000` |
 | section pill / swimlane title | 15-18 | bold |
-| node label | 16-18 | **bold** (the modern default), `#222222` |
-| node secondary line (role) | 15 | regular, `#495057` |
-| edge label | 15 | bold, `#2b2b2b` |
-| micro-chip, in-box capability | 15 | regular |
+| node label | 18-22 | **bold** (the modern default), `#222222` |
+| node secondary line (role) | 17 | regular, `#495057` |
+| edge label | 16 | bold, `#2b2b2b` |
+| micro-chip, in-box capability | 16 | regular |
 
-- Nothing below **14** anywhere: the validator errors on shape labels under 14, and 12px chips
-  look dirty next to 16px labels.
+- Nothing below **14** anywhere: the validator errors on shape labels under 14, and 14px chips
+  look dirty next to 18px labels.
 - Bold carries structure. Don't underline, don't italicise Persian (it renders badly).
-- Edge/arrow labels: 14px bold, `labelBackgroundColor=#ffffff` so the line doesn't strike through the
+- Edge/arrow labels: 16px bold, `labelBackgroundColor=#ffffff` so the line doesn't strike through the
   text, and placed in whitespace wide enough for the label (section 9).
 
 ## 4. Geometry
@@ -206,7 +206,9 @@ Steps inside a row or capabilities inside a box are small neutral chips (fill `#
 18px gaps. Rules: chips live inside a surface (`contained=True`), the micro-arrows are `late=True`
 (paint after the surface fill), and a chip row is right- or left-aligned in one column, not scattered.
 This is how "Plan, Search, Analyze, Report" and "Plan & Decompose Tasks" get shown without bloating
-the main graph. `d.chip(...)` and `d.row_card(...)`.
+the main graph. `d.chip(...)` and `d.row_card(...)`, and for a capability list inside a fixed panel
+`d.stack_chips(parent, x, y, w, avail_h, labels)` which computes the chip height from the free space
+and records the parent so the gate rejects a chip that escapes the panel or a label that wraps.
 
 ### 10.3 Icons
 

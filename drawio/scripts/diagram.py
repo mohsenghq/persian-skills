@@ -11,6 +11,7 @@ or edge-edge crossing, the same rules the diagram-layout validator uses
 """
 import html
 import itertools
+import math
 import os
 import sys
 
@@ -40,6 +41,38 @@ CLEAR = 15.0
 
 def _esc(s):
     return html.escape(s).replace("&lt;br&gt;", "&lt;br&gt;")
+
+
+# ---- label metrics: the builder checks that text and icons actually fit -------
+LINE_TITLE = 1.25   # line height factors, calibrated against Vazirmatn renders
+LINE_ROLE = 1.30
+LINE_BADGE = 1.45
+CHAR_W = 0.52       # average glyph width in em (Persian and Latin mixed)
+
+
+def _lines(text, width, fs):
+    """Estimated number of wrapped lines for `text` in a shape `width` wide."""
+    if not text:
+        return 0
+    per_line = max(6.0, width / (fs * CHAR_W))
+    total = 0
+    for part in str(text).split("<br>"):
+        total += max(1, math.ceil(len(part) / per_line))
+    return total
+
+
+def _label_height(title, role, badges, width, fs, role_fs=17, badge_fs=15):
+    h = _lines(title, width, fs) * fs * LINE_TITLE
+    if role:
+        h += _lines(role, width, role_fs) * role_fs * LINE_ROLE
+    if badges:
+        h += badge_fs * LINE_BADGE
+    return h
+
+
+def _fit_width(label, fs, pad=24):
+    """Width a chip needs so its label stays on one line."""
+    return max(40, int(len(str(label)) * fs * CHAR_W + pad))
 
 
 def _seg_hits_box(x1, y1, x2, y2, box, pad=0.0):
@@ -91,6 +124,7 @@ class Diagram:
         self.V, self.E, self.BG, self.LATE = [], [], [], []
         self.boxes, self.panels, self.routes = {}, [], []
         self.flags, self.icons, self.rows, self.pills = {}, [], {}, []
+        self.meta, self.parents = {}, {}
 
     # ---------------- panels (decorative layer backgrounds, NOT containers)
     def panel(self, x, y, w, h, title, subtitle=None):
@@ -118,7 +152,7 @@ class Diagram:
         self.panels.append(rect)
         self.pill(f"lp{len(self.panels)}_pill", x + 20, y - 14, title, kind, rect)
 
-    def pill(self, cid, x, y, label, kind="id", on=None, fs=16, h=30):
+    def pill(self, cid, x, y, label, kind="id", on=None, fs=18, h=32):
         """Rounded title pill. With `on=(px,py,pw,ph)` the gate checks it sits on
         that panel's top border (pill center on the border line)."""
         f, s = PAL[kind]
@@ -132,7 +166,7 @@ class Diagram:
         return w
 
     # ---------------- nodes
-    def box(self, cid, x, y, w, h, title, role=None, kind="plat", fs=18,
+    def box(self, cid, x, y, w, h, title, role=None, kind="plat", fs=20,
             rtl=None, dashed=False, badges=None, icon=None, icon_size=34,
             row=None, contained=False, surface=False):
         """A node. Palette gate: `kind` must be a PAL key, colors come from the table only.
@@ -149,10 +183,10 @@ class Diagram:
         f, s = PAL[kind]
         val = _esc(title)
         if role:
-            val += "&lt;br&gt;&lt;font style='font-size:15px;color:#495057'&gt;" + _esc(role) + "&lt;/font&gt;"
+            val += "&lt;br&gt;&lt;font style='font-size:17px;color:#495057'&gt;" + _esc(role) + "&lt;/font&gt;"
         if badges:
             chips = "&amp;nbsp;&amp;nbsp;".join(
-                f"&lt;span style='color:{c};font-size:13px'&gt;{_esc(b)}&lt;/span&gt;" for b, c in badges)
+                f"&lt;span style='color:{c};font-size:15px'&gt;{_esc(b)}&lt;/span&gt;" for b, c in badges)
             val += "&lt;br&gt;" + chips
         d = "textDirection=rtl;" if rtl else ""
         va = "verticalAlign=bottom;spacingBottom=10;" if icon else "verticalAlign=middle;spacing=4;"
@@ -161,6 +195,25 @@ class Diagram:
               + "fontStyle=1;" + ("dashed=1;" if dashed else ""))
         self.V.append(f'<mxCell id="{cid}" value="{val}" style="{st}" vertex="1" parent="1">'
                       f'<mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>')
+        text_h = _label_height(title, role, badges, max(40, w - 16), fs)
+        icon_block = (14 + icon_size + 6) if icon else 0
+        icon_at = None
+        need = icon_block + text_h + (10 if icon else 12)
+        if icon and need > h + 0.5:
+            # The box is too short for icon above label. If the label is narrow
+            # enough, park the icon in the left gutter instead of overlapping it.
+            widest = max([len(part) for part in [title or ""] + [role or ""] + [b for b, _ in (badges or [])]] or [0])
+            text_w = min(w - 16, widest * max(fs, 15) * CHAR_W)
+            if (w - text_w) / 2 >= icon_size + 16 and text_h + 12 <= h + 0.5:
+                icon_at = (x + 16, y + (h - icon_size) / 2)
+                need = text_h + 12
+            else:
+                raise SystemExit(
+                    f"box {cid}: height {h} cannot hold its label "
+                    f"(estimated {int(need)}px, icon block {int(icon_block)}px) and "
+                    f"there is no side gutter for the icon. Grow the box or shorten the text.")
+        self.meta[cid] = {"fs": fs, "text_h": text_h, "icon": icon,
+                          "icon_size": icon_size, "title": title, "icon_at": icon_at}
         self.boxes[cid] = (x, y, w, h)
         fl = set()
         if contained:
@@ -170,7 +223,8 @@ class Diagram:
         if fl:
             self.flags[cid] = fl
         if icon:
-            self.icon(f"{cid}_icon", icon, x + (w - icon_size) / 2, y + 14, icon_size)
+            ix, iy = icon_at if icon_at else (x + (w - icon_size) / 2, y + 14)
+            self.icon(f"{cid}_icon", icon, ix, iy, icon_size)
         if row is not None:
             self.rows.setdefault(row, []).append((cid, y, h))
 
@@ -185,8 +239,13 @@ class Diagram:
         self.LATE.extend(e_cells)
         self.V.extend(v_cells)
 
-    def chip(self, cid, x, y, w, h, label, fs=15, contained=True):
-        """Small neutral pill for micro-pipeline steps and in-box capability lists."""
+    def chip(self, cid, x, y, w, h, label, fs=16, contained=True, parent=None):
+        """Small neutral pill for micro-pipeline steps and in-box capability lists.
+
+        `parent`: the box that visually owns this chip. The gate then checks that
+        the chip stays inside it with an 8px margin and that its label fits on one
+        line. `stack_chips` uses this to place a whole capability list automatically.
+        """
         st = (f"rounded=1;arcSize=4;whiteSpace=wrap;html=1;fontFamily={self.font};fontSize={fs};"
               f"fillColor=#f5f5f5;strokeColor=#999999;strokeWidth=1;align=center;verticalAlign=middle;")
         self.V.append(f'<mxCell id="{cid}" value="{_esc(label)}" style="{st}" vertex="1" parent="1">'
@@ -194,7 +253,34 @@ class Diagram:
         self.boxes[cid] = (x, y, w, h)
         if contained:
             self.flags[cid] = {"contained"}
+        if parent:
+            self.parents[cid] = parent
+        if _lines(label, max(10, w - 12), fs) > 1:
+            raise SystemExit(
+                f"chip {cid}: label '{label}' does not fit {w}px at {fs}px. "
+                f"Use _fit_width(label, fs) or shorten the label.")
         return w
+
+    def stack_chips(self, parent, x, y, w, avail_h, labels, fs=16, gap=6,
+                    min_h=24, prefix="cap"):
+        """Fill a region of `parent` with a vertical stack of capability chips.
+
+        The chip height is derived from the space actually available, so the last
+        chip can never sit on the container border. Returns the chip ids.
+        """
+        n = len(labels)
+        h = (avail_h - gap * (n - 1)) / n if n else 0
+        if h < min_h:
+            raise SystemExit(
+                f"stack_chips({parent}): {n} chips need {min_h}px each, "
+                f"only {int(avail_h)}px available. Grow the container or cut a chip.")
+        h = int(h)
+        ids = []
+        for i, label in enumerate(labels):
+            cid = f"{prefix}{i}"
+            self.chip(cid, x, y + i * (h + gap), w, h, label, fs=fs, parent=parent)
+            ids.append(cid)
+        return ids
 
     def row_card(self, cid, x, y, w, h, surface=True):
         """Nested white card used as a row surface inside a plugin/extension table."""
@@ -206,7 +292,7 @@ class Diagram:
         if surface:
             self.flags[cid] = {"surface"}
 
-    def text(self, cid, x, y, w, h, val, fs=15, color="#495057", bold=False, align="left", rtl=None):
+    def text(self, cid, x, y, w, h, val, fs=16, color="#495057", bold=False, align="left", rtl=None):
         rtl = self.rtl if rtl is None else rtl
         d = "textDirection=rtl;" if rtl else ""
         st = (f"text;html=1;fontFamily={self.font};{d}fontSize={fs};fontColor={color};align={align};"
@@ -214,7 +300,7 @@ class Diagram:
         self.V.append(f'<mxCell id="{cid}" value="{_esc(val)}" style="{st}" vertex="1" parent="1">'
                       f'<mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>')
 
-    def note(self, cid, x, y, w, h, val, fs=15):
+    def note(self, cid, x, y, w, h, val, fs=16):
         st = (f"rounded=0;whiteSpace=wrap;html=1;fontFamily={self.font};fontSize={fs};"
               "fillColor=#fffbe6;strokeColor=#d6b656;align=left;verticalAlign=middle;spacing=6;dashed=1;")
         self.V.append(f'<mxCell id="{cid}" value="{_esc(val).replace(chr(10), "&lt;br&gt;")}" style="{st}" '
@@ -238,7 +324,7 @@ class Diagram:
         self.routes.append((cid, path, clear))
         d = "textDirection=rtl;" if self.rtl else ""
         st = (f"edgeStyle=orthogonalEdgeStyle;rounded=1;jettySize=auto;html=1;fontFamily={self.font};"
-              f"{d}fontSize=15;fontStyle={1 if label_bold else 0};"
+              f"{d}fontSize=16;fontStyle={1 if label_bold else 0};"
               f"endArrow=block;endFill=1;endSize={arrow_size};strokeWidth={width};"
               f"strokeColor={color};labelBackgroundColor=#ffffff;"
               + (f"startArrow=block;startFill=1;startSize={arrow_size};" if double else "")
@@ -287,6 +373,25 @@ class Diagram:
                 continue
             if ax < bx + bw + 10 and bx < ax + aw + 10 and ay < by + bh + 10 and by < ay + ah + 10:
                 problems.append(f"node overlap: {a} / {b}")
+        for cid, meta in self.meta.items():
+            x, y, w, h = self.boxes[cid]
+            if meta["icon"] and not meta.get("icon_at"):
+                icon_bottom = y + 14 + meta["icon_size"]
+                text_top = y + h - 10 - meta["text_h"]
+                if text_top < icon_bottom + 2:
+                    problems.append(
+                        f"icon overlaps label in {cid}: label starts at {int(text_top)}px, "
+                        f"icon ends at {int(icon_bottom)}px")
+            elif meta["text_h"] + 12 > h + 0.5:
+                problems.append(f"label overflows {cid}: needs {int(meta['text_h'] + 12)}px in {h}px")
+        for cid, parent in self.parents.items():
+            if parent not in self.boxes:
+                continue
+            cx, cy, cw, ch = self.boxes[cid]
+            px, py, pw, ph = self.boxes[parent]
+            if not (px + 6 <= cx and cx + cw <= px + pw - 6
+                    and py + 6 <= cy and cy + ch <= py + ph - 6):
+                problems.append(f"chip {cid} escapes its container {parent}")
         for cid, path, clear in self.routes:
             clr = strict_clear if clear is None else clear
             for cid2, path2, _ in self.routes:

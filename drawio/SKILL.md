@@ -270,6 +270,13 @@ d.edge("e1", "user", "console", [(1350, 192), (1350, 310)], "ورود SSO")   # 
 print(d.check())                     # raises on overlap / edge-through-shape / crossing / diagonal
 ```
 
+The builder also measures the label itself, so text can no longer collide with an icon or
+spill over a border. `box()` estimates the wrapped label height and refuses a box that is too
+short (if the label is narrow enough it parks the icon in the left gutter instead). Put
+in-box capability lists through `d.stack_chips(parent, x, y, w, avail_h, [...])`: it derives
+the chip height from the space that is actually free, so the last chip never sits on the
+container border, and `check()` verifies every chip stays inside its parent.
+
 Then **open the PNG and look at it**, zoomed at the risky spots: Persian joined/reversed? labels clipped by a
 neighbouring shape? arrows running along a border or under a box? anything cramped or clipped? The diagram is
 only done when the rendered pixels are right.
