@@ -5,8 +5,9 @@
 # To publish one more skill, add a "!/<skill-id>/" line below.
 
 /*
-!/drawio/
+!/persian-drawio/
 !/persian-docx/
+!/persian-latex-formatting/
 !README.md
 !.gitignore
 
