@@ -1,0 +1,27 @@
+# This directory (~/.agents/skills) is a git repo synced with
+# https://github.com/mohsenghq/persian-skills.git
+#
+# Everything is ignored by default. Only explicitly listed skills are tracked.
+# To publish one more skill, add a "!/<skill-id>/" line below.
+
+/*
+!/persian-drawio/
+!/persian-docx/
+# toobatech-proposal stays local only, never publish
+!/persian-latex-formatting/
+!README.md
+!.gitignore
+
+# build litter, never commit
+**/__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+# secrets stay on this machine only, even for skills that are tracked
+**/creds.md
+**/credentials*
+**/secrets*
+**/*.pem
+**/*.key
+**/.env*
