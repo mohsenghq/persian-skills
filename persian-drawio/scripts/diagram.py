@@ -17,7 +17,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import icons as _icons
-from theme import THEMES
 
 FA = "html=1;fontFamily=Vazirmatn;textDirection=rtl;"
 FONT = "Vazirmatn"
@@ -25,9 +24,33 @@ ICON_COLOR = _icons.DEFAULT_COLOR
 
 # Harmonized pastel set: every fill shares the same lightness, every stroke is its
 # saturated pair. Semantic roles only. A shape whose colors are not one of these
-# pairs fails the gate (aesthetics.md section 2). The modern theme in theme.py is
-# a 4-tuple (fill, stroke, text, subtext) and is selected with Diagram(theme="modern").
-PAL = THEMES["classic"]["palette"]
+# pairs fails the gate (aesthetics.md section 2).
+CLASSIC = {
+    "palette": {
+        "user":     ("#fff2cc", "#d6b656"),
+        "id":       ("#dae8fc", "#6c8ebf"),
+        "auto":     ("#ffe6cc", "#d79b00"),
+        "plat":     ("#d5e8d4", "#82b366"),
+        "infra":    ("#f5f5f5", "#999999"),
+        "manual":   ("#f8cecc", "#b85450"),
+        "decision": ("#e1d5e7", "#9673a6"),
+        "card":     ("#ffffff", "#cccccc"),
+    },
+    "canvas": None,
+    "surface": "#ffffff",
+    "surfaceAlt": "#fbfbfb",
+    "border": "#ced4da",
+    "borderStrong": "#adb5bd",
+    "ink": "#000000",
+    "muted": "#495057",
+    "subtle": "#868e96",
+    "accent": "#1f3a5f",
+    "accentSoft": "#f5f5f5",
+    "icon": "#1f3a5f",
+    "mono": "JetBrains Mono",
+}
+THEMES = {"classic": CLASSIC}
+PAL = CLASSIC["palette"]
 CLEAR = 15.0
 
 
@@ -108,12 +131,12 @@ def _crosses(a, b):
 
 
 class Diagram:
-    def __init__(self, name, width, height, font=FONT, rtl=True, theme="classic"):
+    def __init__(self, name, width, height, font=FONT, rtl=True):
         self.name, self.w, self.h = name, width, height
         self.font, self.rtl = font, rtl
-        self.theme = theme
-        self.tokens = THEMES[theme]
-        self.pal = self.tokens["palette"]
+        self.theme = "classic"
+        self.tokens = CLASSIC
+        self.pal = PAL
         self.icon_color = self.tokens["icon"]
         self.V, self.E, self.BG, self.LATE = [], [], [], []
         self.boxes, self.panels, self.routes = {}, [], []

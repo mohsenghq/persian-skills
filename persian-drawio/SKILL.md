@@ -3,23 +3,21 @@ name: drawio
 description: Create, style, validate and export draw.io / diagrams.net diagrams as .drawio XML, flowcharts, architecture, network, UML/BPMN, swimlane, org charts, ER diagrams. Includes Persian/Farsi RTL rules (Vazirmatn font, textDirection), a visual-design/aesthetics system (palette, type scale, spacing, hierarchy), a strict CLI validator, and headless PNG/SVG/PDF export with visual verification. Use whenever the user asks for a diagram, .drawio file, or a drawing to embed in docs/Confluence.
 ---
 
-# draw.io XML Generation Specification v2.1
+# draw.io XML Generation Specification v2.0
 
 Adapted from [ekusiadadus/draw-mcp](https://github.com/ekusiadadus/draw-mcp) (MIT), structure rules, validator CLI,
-examples and reference kept from upstream. Persian/RTL, aesthetics, the modern UI theme and the export
-pipeline are local additions, verified against draw.io desktop 32.7.4.
+examples and reference kept from upstream. Persian/RTL, aesthetics and the export pipeline
+are local additions, verified against draw.io desktop 32.6.1.
 
 **Read for any non-trivial diagram:** [persian-rtl.md](persian-rtl.md) (Persian/mixed text),
 [aesthetics.md](aesthetics.md) (how to make it look professional, incl. §9 edge routing),
-[ui-patterns.md](ui-patterns.md) (modern cards, product chrome, print scale),
 [icons.md](icons.md) (the icon system), [reference.md](reference.md) (full XML surface).
 
 For a diagram that must look hand-crafted (layered flow, crossing-free routing), also load the
 **`diagram-layout`** skill next to this one, it ships a layout validator + fixer loop. This skill adds the
-[RTL rules](persian-rtl.md), the icon set and a builder with a geometry + aesthetics gate:
-[scripts/diagram.py](scripts/diagram.py). Two golden references: the classic
-[scripts/example_agent_loops.py](scripts/example_agent_loops.py) and the modern product poster
-[scripts/example_saas_console.py](scripts/example_saas_console.py). Run one, validate, and compare your
+[RTL rules](persian-rtl.md), the icon set and a small builder with a geometry + aesthetics gate:
+[scripts/diagram.py](scripts/diagram.py). The golden reference for the "designed" look is
+[scripts/example_agent_loops.py](scripts/example_agent_loops.py), run it, validate, and compare your
 output against its PNG before delivering.
 
 ## 1. Scope
@@ -319,52 +317,18 @@ Full rules, sizing and pitfalls: **[persian-rtl.md](persian-rtl.md)**.
 Structure rules make a file that *opens*; this section makes one that looks designed.
 Mandatory defaults for anything delivered to a human:
 
-- **Colors only from the theme palette** (`theme.py`): 8 classic fill/stroke pairs, or the 20
-  semantic roles of the modern theme. Any number of *semantic* hues is fine, ad-hoc hues are not.
+- **Colors only from the palette table** in aesthetics.md (8 fill/stroke pairs incl. decision and
+  nested-card rows). Any number of *semantic* hues is fine, ad-hoc hues are not.
 - **Bold labels** on nodes and edges, one type scale 24/18/16/14, nothing below 14
 - **Icons on nodes**: one line-icon style, one size per level, one ink color, top of the shape
   ([icons.md](icons.md)), composed from native primitives (never `shape=image`)
 - **Dashed section panels with a title pill** seated on the border, canonical 2px edge style
-- **8/10px grid**, >=120px vertical and >=200px horizontal gaps between shapes
-- **Hierarchy** by size and weight, not by extra colors, feedback routes in a reserved bottom lane
-- **consistent shapes** = consistent meaning, put a small legend when two+ codings are used
+- **8/10px grid**, ≥120px vertical and ≥200px horizontal gaps between shapes
+- **Hierarchy** by size and weight, not by extra colors; feedback routes in a reserved bottom lane
+- **consistent shapes** = consistent meaning; put a small legend when two+ codings are used
 
 Details, palette hex values, layout recipes per diagram type, building blocks and anti-patterns:
 **[aesthetics.md](aesthetics.md)**.
-
-### 10.1 Two themes, one API
-
-`Diagram("name", w, h, theme="classic")` is the default and keeps every existing
-diagram working. `theme="modern"` is the Next.js / shadcn look: a slate canvas,
-white cards, hairline borders, one indigo accent and semantic tints. It is the
-right choice for proposals, product figures and anything a customer will see.
-
-```python
-d = Diagram("arch", 1000, 620, theme="modern")
-```
-
-The modern theme adds design tokens (`d.tokens["border"]`, `d.tokens["accent"]`,
-`d._pair(kind)`, `d._inks(kind)`) and a UI kit on top of `box` and `edge`:
-
-| Group | Helpers |
-|-------|---------|
-| surfaces | `card`, `callout`, `section_header`, `divider`, `blob`, `panel`, `loop_panel` |
-| product chrome | `browser_frame`, `phone_frame`, `terminal_card`, `app_shell` |
-| data | `kpi_card`, `bar_chart`, `table_card`, `progress`, `stepper`, `legend`, `list_row` |
-| controls | `button`, `input`, `badge`, `chip`, `avatar`, `toggle`, `swatch` |
-
-Three rules matter more than the helper list. One accent ink for every icon. Two
-icon sizes at most (28 in tiles, 16 inline). Text never below 14px. The geometry
-gate fails on the first two, the printed page fails on the third.
-
-### 10.2 Print first
-
-Most figures land in Word at 15.5cm. Design at 1000 to 1100px with 15 to 17px
-body text, 18 to 20px card titles and 24 to 28px figure titles. A 2000px poster
-shrunk into a 15.5cm slot has 4pt text and is not readable. If the content does
-not fit, split the figure or cut words, not the font size.
-
-Full pattern catalogue: **[ui-patterns.md](ui-patterns.md)**.
 
 
 ## 11. Validation
@@ -377,7 +341,6 @@ Its suggestions say `Noto Sans JP`; for Persian use `Vazirmatn`.
 
 ```bash
 ~/.venvs/drawio/bin/draw-mcp-validate diagram.drawio --mode strict   # before every delivery
-python3 scripts/visual_lint.py diagram.drawio --theme modern         # palette, fonts, shadows, page
 ```
 
 ### Rule Summary (23 rules)
@@ -442,12 +405,9 @@ python3 scripts/visual_lint.py diagram.drawio --theme modern         # palette, 
 - [checklist.md](checklist.md), Pre-commit validation checklist
 - [persian-rtl.md](persian-rtl.md), Persian/Farsi + mixed-direction text, verified rules
 - [aesthetics.md](aesthetics.md), palette, type scale, layout recipes, building blocks, anti-patterns
-- [ui-patterns.md](ui-patterns.md), modern UI kit: cards, product chrome, dashboard, print scale
 - [icons.md](icons.md), icon system: rules, library, primitive DSL
 - [scripts/diagram.py](scripts/diagram.py), builder with geometry + aesthetics gate
-- [scripts/theme.py](scripts/theme.py), design tokens for the classic and modern themes
-- [scripts/icons.py](scripts/icons.py), native-primitive icon set (128 icons)
+- [scripts/icons.py](scripts/icons.py), native-primitive icon set
 - [scripts/example_agent_loops.py](scripts/example_agent_loops.py), golden reference builder
 - [example_agent_loops.png](example_agent_loops.png), the golden reference render, compare your output against it
-- [scripts/example_saas_console.py](scripts/example_saas_console.py), modern product poster: browser, phone, terminal, cards, design system
 - [scripts/export.sh](scripts/export.sh), headless PNG/SVG/PDF export

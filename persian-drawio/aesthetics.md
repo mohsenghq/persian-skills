@@ -21,19 +21,6 @@ diagram-design guides plus draw.io's own default styling, then reduced to rules 
 
 If a diagram needs more than the palette table, it needs to be two diagrams.
 
-### 1.1 Two themes
-
-`scripts/diagram.py` takes `theme="classic"` (the table above, default) or `theme="modern"`.
-The modern theme is the Next.js / shadcn look: a slate canvas, white cards with hairline
-borders, one indigo accent (`#4f46e5`), semantic tints (emerald, amber, rose, sky, violet)
-and an 8pt spacing scale. It adds the UI kit (`card`, `kpi_card`, `browser_frame`,
-`phone_frame`, `app_shell`, `table_card`, `badge`, `button`, `input`, `toggle`) and paints
-a page background, so depth comes from surface and border, never from a shadow.
-
-Use classic for existing company documents and exam figures. Use modern for proposals,
-product figures and anything a customer will look at. Full pattern catalogue:
-[ui-patterns.md](ui-patterns.md).
-
 ## 2. Palette (harmonized pastel fill + saturated stroke pairs)
 
 Every shape in a diagram takes its colors from one row of this table. This exact family is what
