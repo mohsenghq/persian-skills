@@ -256,7 +256,7 @@ Before submitting a diagram, ask yourself:
 
 ## Aesthetics (see aesthetics.md, icons.md)
 
-- [ ] Every fill/stroke pair is a row of the active theme palette (nothing ad-hoc)
+- [ ] Every fill/stroke pair is a row of the aesthetics.md palette table (nothing ad-hoc)
 - [ ] One font family; sizes from the type scale (24/18/16/14); nothing under 14 anywhere
 - [ ] Node and edge labels bold; secondary role lines regular
 - [ ] Icons: one style (line, stroke-only), one size per level, one ink color, same placement ([icons.md](icons.md))
@@ -267,19 +267,6 @@ Before submitting a diagram, ask yourself:
 - [ ] Feedback/return routes run through a reserved empty lane at the bottom, not through the flow
 - [ ] Edges labelled where meaning isn't obvious; legend only for codings actually reused
 - [ ] Rendered PNG read back at 2x and defects fixed
-
-## Modern UI kit (see ui-patterns.md)
-
-- [ ] `theme="modern"` for product figures, classic for legacy documents, never mixed
-- [ ] One accent ink for every icon (`#4f46e5`), two sizes at most (28 tile / 16 inline)
-- [ ] Card content fits: title, description and rows inside the card, footer divider present only with a footer
-- [ ] RTL order inside components: first KPI right, first table column right, time axis right to left,
-      progress fill from the right, list-row icon at the right
-- [ ] Product chrome (browser, phone, terminal) used as a real surface: content inside the returned
-      rectangle, nothing on top of the chrome
-- [ ] Text scales with the print size: 1000 to 1100px canvas has 15 to 17px body text
-- [ ] No shadows, no gradients, no `shape=image`, no star/arc primitives
-- [ ] The figure reads at 15.5cm: zoom the PDF page to 100% and check every label
 
 ## Delivery
 

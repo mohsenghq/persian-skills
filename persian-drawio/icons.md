@@ -8,15 +8,12 @@ output gets that effect mechanically.
 
 1. **One style.** Stroke-only line icons (fill=none), uniform stroke weight. Never mix filled
    glyphs, emoji, logos and line icons in one diagram.
-2. **Two sizes maximum.** Modern theme: 28px inside card tiles, 16px inline in rows and chips.
-   Classic theme: 32-36px on nodes, 22-26px inline. The gate in `scripts/diagram.py` fails on a
-   third size.
-3. **One color.** All icons in one diagram share one ink. Modern theme: indigo `#4f46e5`
-   (`d.tokens["icon"]`), classic: `#1f3a5f`. Never tint an icon to match its box. Two inks are
-   tolerated only for muted chrome (status bar, inactive tab), never for semantic meaning.
+2. **One size per level.** Node icons 32-36px (34 default), inline/row icons 22-26px (24 default).
+   Two sizes maximum per diagram, enforced by the gate in `scripts/diagram.py`.
+3. **One color.** All icons in one diagram share one dark ink (default `#1f3a5f`), independent of
+   the node's fill color. Never tint an icon to match its box.
 4. **Placement:** centered horizontally, top of the shape, label below (draw.io: `verticalAlign=bottom`
-   on the node plus a separate icon cell). Same position on every node. In the modern helpers the
-   tile, gutter and label width are already reserved by `card`, `chip` and `list_row`.
+   on the node plus a separate icon cell). Same position on every node.
 5. **Semantic, not decorative.** An icon must mean something (see the mapping table). No icon is
    better than a random icon. Annotations, chips and text cells never carry icons.
 
@@ -42,48 +39,37 @@ d.box("gw", x, y, 260, 150, "Gateway", kind="auto", icon="db")   # icon + label,
 
 ## 4. The library
 
-All icons live in a 24x24 box and scale to any size. `scripts/icons.py` holds 128 icons in four
-groups. `icons.names()` prints the live list and `icons.MEANING` documents the semantic ones.
+All icons live in a 24x24 box and scale to any size. `scripts/icons.py` holds the geometry.
 
-**Status and security:** `check`, `checkcircle`, `xcircle`, `alert`, `alertcircle`, `info`,
-`siren`, `bug`, `shield`, `shieldcheck`, `fingerprint`, `lock`, `key`, `eye`, `scale`
-
-**People and communication:** `user`, `users`, `robot`, `worker`, `heart`, `mail`, `message`,
-`mic`, `bell`, `notifications`, `camera`, `video`, `volume`
-
-**Data and documents:** `db`, `database`, `file`, `folder`, `copy`, `package`, `table`, `list`,
-`layers`, `grid`, `bookmark`, `tag`, `image`, `printer`
-
-**Compute and infrastructure:** `cpu`, `server`, `container`, `kubernetes`, `cloud`,
-`cloud-service`, `network`, `globe`, `api`, `webhook`, `webhook-endpoint`, `microservice`,
-`devops`, `terminal`, `monitor`, `desktop`, `laptop`, `tablet`, `smartphone`, `mobile`, `tv`,
-`battery`, `wifi`, `plug`, `gauge`
-
-**Product and UI:** `browser`, `dashboard`, `window`, `sidebar`, `menu`, `settings`, `gear`,
-`sliders`, `search`, `filter`, `calendar`, `clock`, `creditcard`, `cart`, `chart`, `linechart`,
-`pie`, `activity`, `target`
-
-**Code and work:** `code`, `braces`, `function`, `gitbranch`, `gitmerge`, `split`, `merge`,
-`workflow`, `route`, `queue`, `cron`, `refresh`, `download`, `upload`, `external`, `save`,
-`trash`, `pencil`, `plus`, `minus`, `close`, `play`, `pause`, `flask`, `compass`, `rocket`,
-`sparkles`, `scale`
-
-Quick picks for the common figures:
-
-| Need | Icon |
-|------|------|
-| client / storefront | `browser` |
-| mobile / PWA | `smartphone` |
-| service / API | `server` |
-| orchestration | `kubernetes` |
-| model / compute | `cpu` or `sparkles` |
-| data store | `db` |
-| cache / event | `bolt` |
-| security / compliance | `shieldcheck` |
-| governance | `lock` or `scale` |
-| billing | `creditcard` |
-| pipeline | `workflow` or `route` |
-| analytics | `chart` or `activity` |
+| name | meaning | primitives |
+|---|---|---|
+| `db` | data store, gateway writing state | cylinder |
+| `search` | detection, investigation, query | circle + handle |
+| `filter` | triage, gate, decision point | funnel + stem |
+| `file` | case file, document, record | page + fold + lines |
+| `gear` | orchestrator, engine, processing | 2 circles + 8 spokes |
+| `scale` | verdict, policy, evaluation | beam + pans |
+| `user` | human actor, approval | head + torso |
+| `shield` | security, protection | rect + point |
+| `bug` | incident, defect, threat | body + legs |
+| `target` | hunt, proactive scan | rings + dot |
+| `globe` | threat intel, external feed | sphere lines |
+| `eye` | forensics, observation, monitoring | lens + pupil |
+| `network` | root cause, topology, graph | 3 nodes + hub |
+| `clock` | schedule, SLA, time window | face + hands |
+| `alert` | warning, risk | triangle + mark |
+| `check` | success, validated | circle + tick |
+| `xcircle` | rejected, blocked | circle + cross |
+| `key` | secret, credential, access | ring + teeth |
+| `cloud` | cloud, external service | cloud |
+| `terminal` | CLI, agent runtime | frame + prompt |
+| `chart` | metrics, analytics | bars |
+| `layers` | stack, tiers | 3 bands |
+| `cpu` | compute, model, inference | chip + pins |
+| `lock` | policy, constraint | body + shackle |
+| `mail` | notification, report | envelope |
+| `robot` | agent, bot, automation | head + antenna |
+| `gauge` | progress, health | dial + needle |
 
 ## 5. Authoring a new icon
 
@@ -94,19 +80,12 @@ Add an entry to `ICONS` in [scripts/icons.py](scripts/icons.py) using the primit
            ("dot", 12, 12, 1.5), # filled dot
            ("line", 12, 4, 12, 20), # straight stroke
            ("rect", 3, 3, 8, 8, 1), # x, y, w, h, corner radius
-           ("tri", 3, 3, 18, 18, "north"), # or "south", "east", "west"
+           ("tri", 3, 3, 18, 18, "north"), # or "south"
            ("trap", 3, 3, 18, 12, "down"), # or "up" (narrow top)
            ("para", 3, 3, 18, 8), # parallelogram band
            ("cyl", 3, 4, 18, 16), # database cylinder
-           ("cloud", 3, 6, 18, 12), # cloud
-           ("hex", 3, 3, 18, 18), # hexagon
-           ("rhomb", 3, 3, 18, 18), # rhombus
-           ("doc", 4, 2, 16, 20), # document with a wavy bottom
-           ("cube", 3, 4, 18, 16)], # isometric cube, use sparingly
+           ("cloud", 3, 6, 18, 12)], # cloud
 ```
-
-Avoid `shape=star` and `shape=arc`: on draw.io 32.x headless export they render as plain
-rectangles (verified on 32.7.4). Everything in the DSL above renders correctly.
 
 Design constraints: 3-10 primitives, stroke-only, fits the 24x24 box with 2px margin, still
 readable at 22px. Render the diagram and zoom in on the icon before shipping.
