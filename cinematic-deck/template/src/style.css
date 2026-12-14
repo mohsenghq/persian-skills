@@ -259,3 +259,22 @@ footer { display: flex; align-items: center; gap: 6px; padding: 10px 40px 16px; 
 #chips { display: flex; gap: 2px; flex-wrap: wrap; }
 [dir=ltr] body { direction: ltr; }
 [dir=ltr] #pop th, [dir=ltr] #pop td, [dir=ltr] table.grid th { text-align: left; }
+
+/* violet tone (an optional fourth meaning, such as "modern" against "classic") */
+.node.tone-violet rect.box { stroke: #b48cff; }
+.mark.tone-violet .shelf { stroke: #b48cff; stroke-dasharray: 4 3; }
+.mark.tone-violet .shelftext { fill: #d6c2ff; }
+.mark.tone-blue .shelf { stroke: var(--blue); }
+.mark.tone-blue .shelftext { fill: #bcdcff; }
+.tag.violet rect { fill: #1f1638; stroke: #b48cff; } .tag.violet text { fill: #e2d4ff; }
+/* two column popover tables (field / value) wrap their second column */
+#pop tr > td:nth-child(2):last-child { white-space: normal; color: #c9d5e6; }
+/* animated figures beside the popover text */
+#pop.has-anim { width: min(980px, calc(100vw - 24px)); }
+#pop .pgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+#pop .anim { margin: 0 0 12px; }
+#pop .anim svg { display: block; width: 100%; height: auto; background: #0a1424; border: 1px solid #22324f; border-radius: 10px; }
+#pop .anim svg text { font-family: inherit; }
+#pop .anim .at { font-size: 12px; font-weight: 700; color: #d6c2ff; margin-bottom: 5px; }
+#pop .anim .ac { font-size: 12.5px; line-height: 1.8; color: #9fb2cc; margin: 6px 0 0; }
+@media (max-width: 900px) { #pop .pgrid { grid-template-columns: 1fr; } }

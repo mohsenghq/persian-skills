@@ -530,7 +530,7 @@
     if (activeIc === ic) { closePop(); return; }
     closePop();
     activeIc = ic; ic.classList.add('active');
-    var h = '<button class="x" aria-label="' + L.close + '">×</button><h4>' + n.title + '</h4>';
+    var h = '';
     if (n.table) {
       h += '<table><tr>' + (n.tableHead || L.tableHead).map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr>' + n.table.map(function (r) {
         return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
@@ -544,9 +544,23 @@
     if (!n.riskFirst) h += riskHtml;
     var gl = glossFor(n, si);
     if (gl.length) h += '<div class="sec g"><b>' + L.gloss + '</b><ul>' + gl.map(function (e) { return '<li><span class="gt">' + e[1] + '</span> ' + e[2] + '</li>'; }).join('') + '</ul></div>';
-    pop.innerHTML = h;
+    var AN = D.anims || window.DECK_ANIMS || {}, keys = [].concat(n.anim || []).filter(function (k) { return AN[k]; });
+    if (keys.length) {
+      h = '<div class="pgrid"><div class="ptext">' + h + '</div><div class="panim">' + [].concat.apply([], keys.map(function (k) { return [].concat(AN[k]()); })).map(function (a) {
+        return '<figure class="anim">' + (a.title ? '<figcaption class="at">' + a.title + '</figcaption>' : '') + a.svg + (a.cap ? '<p class="ac">' + a.cap + '</p>' : '') + '</figure>';
+      }).join('') + '</div></div>';
+    }
+    pop.innerHTML = '<button class="x" aria-label="' + L.close + '">×</button><h4>' + n.title + '</h4>' + h;
     pop.classList.toggle('wide', !!n.wide);
+    pop.classList.toggle('has-anim', keys.length > 0);
     pop.querySelector('.x').addEventListener('click', function (e) { e.stopPropagation(); closePop(); });
+    if (keys.length) {
+      var pw = pop.offsetWidth, ph = pop.offsetHeight;
+      pop.style.left = Math.max(12, (innerWidth - pw) / 2) + 'px';
+      pop.style.top = Math.max(12, (innerHeight - ph) / 2) + 'px';
+      pop.classList.add('show');
+      return;
+    }
     var FU = window.FloatingUIDOM;
     FU.computePosition(ic.querySelector('.dot'), pop, {
       placement: RTL ? 'left' : 'right',

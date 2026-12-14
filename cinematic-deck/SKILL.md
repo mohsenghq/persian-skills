@@ -1,113 +1,159 @@
 ---
 name: cinematic-deck
-description: "Build an interactive, animated, cinematic single-file HTML presentation (offline, Persian RTL by default) that explains a system, an architecture change or a before/after plan to a client, from a large dump of raw data, notes or research files. Use when the user hands over a lot of material and says something like: make an HTML presentation, an interactive cinematic deck, explain our approach to the client, show the current state and then each change click by click, or ارایه html بساز. Covers analysis of the data, the scenario, a map with zones and components, auto-routed and validated arrows, click-driven beats, small technology tags, '!' popovers with notes, techniques and risks, before/after compare, decision cards, build and browser review."
+description: "Build an interactive, animated, cinematic single-file HTML presentation (offline, Persian RTL by default) that explains a system, a pipeline, a set of models, an architecture change or a plan, from a large dump of raw data, notes or research files. Use when the user hands over material and says something like: make an HTML presentation, an interactive cinematic deck, explain our approach to the client or to a technical reviewer, show it click by click, or ارایه html بساز. Covers the map and its zones, auto-routed and validated arrows, click-driven beats, camera moves, particles, tags, '!' popovers with tables and animated mechanism figures, side panels, compare and card overlays, build and browser review. The content structure follows the user and the data, not a fixed template."
 metadata:
-  version: "1.0"
+  version: "2.0"
 ---
 
 # cinematic-deck
 
-A deck is one map (SVG, 1600 x 900) that changes click by click. Every click (a beat) turns
-flags on or off. Items with that flag fade in, zones rise like walls, arrows draw themselves,
-particles run along arrows, and the camera eases to the part being discussed. Important detail
-hides behind small "!" icons that open a popover. The output is one offline HTML file.
+A deck is one large SVG map (1600 x 900 world units, panels may sit outside) that changes click by
+click. Each click (a beat) turns flags on or off. Items with that flag fade in, zones rise,
+arrows draw themselves, particles run along arrows and the camera eases to the part being
+discussed. Detail hides behind small "!" icons that open a popover with text, tables and, when
+a mechanism needs to be seen, animated SVG figures. The output is one offline HTML file.
 
-Everything content specific lives in one file, `src/deck.js`. The engine never changes per deck.
+This skill is about how to build and design that file well. What the deck says, how many scenes
+it has and which sections a popover carries are decided by the user's request and the data.
 
 ```
-template/src/deck.js      the content: meta, world (map), flows, tours, scenes, compare, card, decisions, glossary
-template/src/engine.js    generic engine (flags, camera, particles, tours, popovers, overlays, keys)
-template/src/router.js    arch-relations router: orthogonal edge-to-edge arrows with validation
-template/src/routes.js    routes every relation of the deck, fills window.ROUTES and ISS
-template/src/style.css    dark theme, tones, symbols, popover, overlays
-template/vendor/          Floating UI 1.x (MIT) and Vazirmatn woff2 (OFL), inlined at build time
+template/src/deck.js      content: meta, world (map), flows, tours, scenes, compare, card, decisions, glossary
+template/src/anims.js     animated figures for popovers (SVG + SMIL), with small drawing helpers
+template/src/engine.js    generic engine: flags, camera, particles, tours, popovers, overlays, keys
+template/src/router.js    orthogonal edge-to-edge arrows with validation (arch-relations)
+template/src/routes.js    routes every relation, fills window.ROUTES and ISS
+template/src/style.css    dark theme, tones, symbols, popover, figures, overlays
+template/vendor/          Floating UI 1.x (MIT), Vazirmatn woff2 (OFL), inlined at build time
 scripts/new-deck.sh DIR   copy the template into a new project
-scripts/check.js DIR      static check: routes, ids, flags, overlaps, camera ratios (no browser)
+scripts/check.js DIR      static check: routes, ids, flags, overlaps, cameras (no browser)
 scripts/check-text.py F   banned characters in prose
 scripts/build.py DIR [N]  inline everything into DIR/dist/N (default presentation.html)
-references/data-model.md  every field of deck.js
+references/data-model.md  every field of deck.js and anims.js
 ```
 
-`$SK` below means this skill's directory.
+`$SK` below is this skill's directory.
 
 ## Workflow
 
-Do the steps in order. Steps 1 and 2 end with the user, the rest is yours.
+1. **Understand the ask and the material.** Read every file fully. Note the audience (client,
+   manager, technical reviewer), what they must leave knowing, the facts and numbers, and what
+   the user wants emphasised or played down. Material called a sample is style, not truth.
+2. **Ask only what blocks you.** Contradictions, missing values, a choice only the user can
+   make. One numbered message, each item with your proposal. Skip this step when nothing blocks.
+3. **Scenario before code.** Write `scenario.md` next to the deck in the user's language: per
+   scene a short footer label, a title, one sentence, the beats, the tags and what each popover
+   holds. Keep it terse when the user asks for that. Wait for a clear go.
+4. **Scaffold.** `sh $SK/scripts/new-deck.sh <dir>`, then replace the sample in `src/deck.js`.
+   The sample uses every feature once: copy its patterns, read `references/data-model.md`.
+5. **Design the map** (next section) before writing coordinates.
+6. **Fill, check, fix** until `issues` is `[]` and every warning is understood.
+7. **Build and review in the browser** (section below), at the user's screen size and 1280 x 720.
+8. **Deliver** the built file. Client material is usually confidential: do not publish it
+   unless the user asks.
 
-### 1. Read everything, then ask
+When the user changes the deck later, edit the same project and rebuild. Do not regenerate.
 
-- Read every file the user gave, fully. Build a fact inventory: components, numbers, versions,
-  addresses, zones, flows, owners, decisions still open, constraints.
-- Sample material the user calls a "sample" or "old kit" is an example of style, not a source of truth.
-- List contradictions and gaps (two documents disagree, a decision is not made, a value is
-  missing). Ask them all in one message, numbered, each with your proposal so the user can
-  answer "ok" or pick. Do not build before the answers.
+## Choosing the structure
 
-### 2. Write the scenario and get it approved
+Pick scenes from what the audience needs, for example:
 
-Write `scenario.md` in the user's language, next to the deck. Per scene:
+- a system walkthrough: overview, then one scene per layer, then a summary;
+- a change plan: current state, then one scene per change, then compare;
+- a model inventory for a technical reviewer: one zone per goal, a classic and a modern column
+  in each, one popover per model with its input, output, architecture, advantages, needs;
+- a proposal: problem, approach, evidence, roadmap, decisions.
 
-- `short` label (2 words, used in the footer), a formal title, one plain sentence.
-- beats: what appears on each click, in order. The first content scene shows the current state.
-  Each following scene isolates or changes one part.
-- the 1 or 2 word technology tag shown where the change happens (VLAN, lidi, WAF, Ed25519).
-- the popover notes: note (what, in plain words), tech (exact technique and what each does),
-  arch (where it sits), risk (limits, what can go wrong).
-- the open decisions, each with options. If the user wants neutral options, give an example
-  under each option instead of marking one as recommended.
+Optional pieces, used only when they serve the deck: a current state scene, a compare overlay
+(map at the end of two scenes under a slider plus a table), a card (small table over the map),
+decision cards, side panels with ticking checklists, a presenter note per scene, a glossary.
 
-Show the scenario, apply corrections, and wait for a clear go ("بله، شروع کن").
+Popover content is free. Common building blocks are `note`, `tech`, `arch`, `risk`, a `table`
+(two or three columns, own header), `terms` and `anim` figures. Use the ones the content needs,
+rename the section labels in `meta.labels` when the deck needs other words.
 
-### 3. Scaffold
+## Designing the map
+
+- **Reading order.** Place zones in the order the story flows. For RTL the main flow may run
+  right to left. Rows of zones work well for pipelines: the output of one row drops into the
+  next through a vertical arrow in a free column.
+- **Gaps.** 40 to 50 px between zones. Arrows cross walls in these gaps, tags and "!" icons can
+  sit there when no arrow passes.
+- **Inside a zone.** Columns with a thin header strip (`shelf` mark, height 24) make categories
+  readable at once (classic and modern, input and output). A wide output box at the bottom of a
+  zone gives arrows between zones a clean source and target.
+- **Alignment.** Boxes that relate share a row or column so arrows are straight. Leave at least
+  25 to 30 px between boxes an arrow must pass between, or the router takes a detour.
+- **Sizes.** Box with title and subtitle: height 44. Width from the longest title, about 8 px
+  per character at 15 px bold. Leave 20 px beside a box for its "!" icon.
+- **Panels** go outside the map (x > 1600) with a dashed leader to what they describe, and the
+  scene camera includes them.
+- **Cameras.** The stage is usually wider than 16:9 because of the header and footer, so a
+  camera is fitted by height. Give a camera the full zone plus 20 to 40 px. A zone 280 high
+  needs a camera about 340 high. A short wide area (a bottom row) can take a wider camera.
+- **Footer.** Keep `short` labels to one or two words so the footer stays on one line.
+
+## Visual language
+
+- One arrow per relation, from the edge of one component to the edge of another. No lines into
+  empty space, no fans or meshes. Many-to-one becomes a badge on each item plus one trunk.
+- Each scene shows its own relations. Use `focus` to dim the rest and turn off flags that clutter.
+- Pick a colour meaning per deck and keep it in every scene. A common set: blue structure,
+  green result or approved path, amber external or pending, red risk. `violet` is available as
+  a fourth meaning (for example modern methods against classic ones).
+- Status at a glance: small badges on boxes (`check`, `warn`, `globe`), bound to the box's flag.
+- Tags name the technology in one to three words where it appears. Not on boxes or zone names.
+- Particles show what moves. A `chain` flow follows a whole path, `lose` shows packet loss.
+
+## Animated figures in popovers
+
+A popover with `anim: ['key', ...]` opens centred with two columns: text on one side, the
+figures on the other. Each key is an entry of `window.DECK_ANIMS` in `src/anims.js` returning
+`{ title, svg, cap }` or an array of them.
+
+- Show the mechanism, not decoration: what goes in, what the method does step by step, what
+  comes out. One loop of 8 to 10 s, phases revealed one after the other with `vis(t0, t1, T)`.
+- Research the method before drawing it, so the figure matches the real algorithm.
+- viewBox 320 wide, 160 to 190 high, text-anchor middle (RTL safe), Latin formulas through
+  `ltr()`. Use the deck's colour meaning. Avoid glyphs the font lacks (use `||` for norms).
+- The caption under the figure says in two or three plain sentences what the animation shows.
+- Typical figures: a state machine with a moving highlight, clusters forming, a line drawn
+  against a control limit, a point leaving a subspace, random splits isolating a point, tokens
+  moving through encoder and decoder boxes, a scan along a sequence, a band built from sorted
+  errors, cards moving between registry columns.
+
+## Text and terms
+
+- Titles are formal and descriptive, never slogans. The title and the sentence stay plain,
+  the popovers carry the technical depth the audience asked for.
+- Keep a technical term in its original language when no Persian equivalent is commonly known
+  (Autoencoder, Shadow deployment, drift, Conformal). Translate only what readers know.
+- Explain every term the audience may not know in `glossary`, one plain line each. The engine
+  appends the explanations to the first popovers that mention them. `terms` repeats one.
+- Numbers come from the material. Label simulated or estimated values as such.
+
+## Check and fix
 
 ```bash
-sh $SK/scripts/new-deck.sh <project-dir>
+node $SK/scripts/check.js <dir>        # -v prints every route
+python3 $SK/scripts/check-text.py <dir>/src/deck.js <dir>/scenario.md
 ```
 
-Then replace the sample content of `<project-dir>/src/deck.js`. Keep its structure: it uses
-every feature once, so copy patterns from it. Read `references/data-model.md` for each field.
+Router issues, fixed in this order: swap the order of two relations in `rels`; move a box about
+10 px so two ports stop sharing a line; widen the gap an arrow passes through; give the relation
+its own `ctx` with `guards`; one `ctx` per alternative shown one at a time. A small "jog" warning
+means two boxes are almost but not quite aligned: align them or move the wide target box under
+the source. A note "sits on component" warning: move the icon into a gap.
 
-### 4. Lay out the map before writing coordinates
-
-- Place zones in reading order of the main flow. RTL: the story may run right to left, but
-  arrows can go either way, what matters is that boxes that relate are aligned.
-- Leave a 30 to 60 px gap between neighbouring zones. Firewall gate icons sit in these gaps.
-- Align related boxes on the same row or column so arrows are straight or one L. Put the box
-  with many relations (a hub) where all of them can leave from different sides.
-- External actors (users, internet, partners) are icons outside the frame.
-- Panels (checklists for a "workbench" view) go outside the map, to the right (x > 1600), with
-  a dashed leader to the component they describe. Scene cameras then include them.
-
-### 5. Fill deck.js, then check until clean
+## Build and review in the browser
 
 ```bash
-node $SK/scripts/check.js <project-dir>        # add -v to print every route
-python3 $SK/scripts/check-text.py <project-dir>/src/deck.js <project-dir>/scenario.md
+python3 $SK/scripts/build.py <dir> <name>.html
 ```
 
-`issues` must be `[]`. Treat every warning as a bug unless you can say why it is fine.
-Fix router issues in this order:
+Serve `<dir>/dist` with a static server (a `.claude/launch.json` entry with
+`python3 -m http.server <port> --bind 127.0.0.1 --directory <dir>/dist`), add `?v=N` after each
+build, show the browser pane before judging motion (a hidden pane stalls animation).
 
-1. swap the order of two relations in `rels` (the first routed keeps its corridor),
-2. move a box by about 10 px so two ports stop sharing a line,
-3. leave at least 20 px between boxes where an arrow must pass,
-4. give the relation its own `ctx` with `guards` (extra obstacles only for that group) to keep
-   it out of a zone it must not cross,
-5. alternatives shown one at a time (option A, option B) get one `ctx` each.
-
-### 6. Build and review in the browser
-
-```bash
-python3 $SK/scripts/build.py <project-dir> <name>.html
-```
-
-Preview with a static server (a `.claude/launch.json` entry running
-`python3 -m http.server <port> --bind 127.0.0.1 --directory <project-dir>/dist`).
-
-- Show the browser pane before judging animation. A hidden pane stalls rAF and transitions.
-- Add `?v=N` to the URL after each build, or the old file is served from cache.
-- Jump with `window.__deck.go(i)`. Screenshot the last beat of every scene. Open at least one
-  popover per scene (dispatch a click on `.note-ic.on`) and read `#pop` text.
 - Sweep every beat forward and back, then read console errors:
 
 ```js
@@ -116,73 +162,26 @@ for (var i = 0; i < n; i++) { __deck.go(i); await new Promise(r => setTimeout(r,
 for (var i = n - 1; i >= 0; i--) { __deck.go(i); await new Promise(r => setTimeout(r, 40)); }
 ```
 
-- Check at 1280 x 720 too (projectors), with `resize_window`.
+- Screenshot the last beat of every scene at 1280 x 720. Look for cut zones, overlapping text,
+  a two-line footer, empty areas inside a camera.
+- Open every popover once (dispatch a click on `.note-ic.on`), confirm the figures attach, and
+  screenshot a few mid-loop.
 
-### 7. Deliver
+## RTL and engine pitfalls
 
-Send the built file. Decks built from client data are usually confidential: do not publish them
-to a public host unless the user asks.
-
-## Content rules (from real client feedback)
-
-- Titles are formal and descriptive, never slogans. Good: «وضعیت فعلی: اتصال مستقیم به اینترنت، بدون تفکیک شبکه». Bad: «امروز: همه در یک اتاق، همه درها باز».
-- Nothing extra at first glance. One title, one sentence, the map. Notes, techniques and
-  architecture go into "!" popovers next to the item they describe.
-- When a boundary or a control appears, name the technology right there in 1 or 2 words as a tag.
-- Popover sections: note (plain words), tech (exact algorithms, tools, versions, what each does),
-  arch (place in the architecture), risk (limits and what can go wrong). Use `table` for
-  technique / job / plain-language equivalent. When the plan accepts a compromise (software
-  instead of hardware, manual instead of automatic), list its risks as `risk` with a clear
-  `riskTitle` («اگر سخت‌افزار نداشته باشیم»), plus the compensating controls in `tech`.
-- Explain every technical term the audience may not know (a tool name, an acronym, a protocol)
-  in `glossary`, in one plain line: what it is and why it matters here. The engine adds the
-  explanations at the end of the popovers. Repeat a key term with `terms` where it matters again.
-- A popover that exists to show the risks of a choice sets `riskFirst: 1`, and it must be
-  visible from the first beat of its scene, next to the thing it is about. Risks hidden in the
-  last beat of another popover are missed.
-- No "why it matters" or motivation scene unless asked. Show the final target state, not phases.
-- Decisions the client must make go on decision cards at the end. Options can carry an example.
-- Keep the audience non-technical in the title and sentence, technical in the popovers.
-
-## Visual rules
-
-- Every relation is one arrow from the edge of one component to the edge of another, with an
-  arrowhead. Never draw lines that end in empty space. Never draw fans or meshes: show "all
-  servers reach the internet" with a badge on each server and one trunk line, and "one flat
-  network" with a dashed frame and one tag.
-- A scene shows only its own relations. Use `focus` to dim the rest. Turn off flags of earlier
-  scenes that would clutter a later one.
-- Arrows crossing a zone wall get `gate: 1` (a small firewall icon in the gap).
-- Notes and tags must not sit on a box or on a zone name. check.js warns about both.
-- Cameras are close to 16:9. A camera that is much taller than wide makes the map tiny.
-- Colours: red is the current risk, blue is structure and control, green is the approved path,
-  amber is the internet-facing or pending part. Keep this meaning in every scene.
-
-## RTL and text pitfalls
-
-- SVG `text-anchor` start and end are swapped in RTL text. The engine's `txt()` maps them so
-  `start` always means left. Use it in `custom` drawings too.
-- Latin labels (VLAN 761, SHA-256) inside RTL text: put them in their own element with
-  `direction: ltr` (zone `label`, panel row `k`) or keep them short inside Persian strings.
-- Popover tables: no `direction: ltr` on cells, it reorders mixed text.
-- Persian digits by default (`meta.digits`). Never Arabic yeh or kaf.
-- House style bans in prose: em dash, arrow glyphs, semicolons, hamza letters (write ارایه,
-  تایید, مساله, مسوول, دایمی, جزییات). check-text.py finds them. Code syntax is exempt.
-
-## Engine notes
-
-- State is recomputed from the first beat on every move, so going back is exact. Never rely on
-  the previous state in custom code.
-- `.on.dim` (not `.dim`) dims, so hidden items stay hidden under focus.
-- Chain flows run their paths in the listed order. Paths are drawn from `a` to `b`, so a flow
-  that goes against the arrow needs `rev: 1`.
-- Tag backgrounds are sized after fonts load. Do not read text sizes before `document.fonts.ready`.
-- Compare overlay clones the map at the end of two scenes. Items drawn in `custom` must use
-  `vis()` so they obey flags in the clones too.
-- `window.__deck` exposes `go`, `beats`, `idx` and `issues` for testing.
+- SVG `text-anchor` start and end swap in RTL. The engine's `txt()` maps them so `start` means
+  left. Inside figures use `middle`.
+- Latin labels inside RTL text: their own element with `direction: ltr` or short inside Persian.
+- Popover tables: no `direction: ltr` on cells. Two column tables wrap the second column.
+- Persian digits by default (`meta.digits`), never Arabic yeh or kaf. House style bans em
+  dash, arrow glyphs, semicolons and hamza letters in prose. check-text.py finds them.
+- State is recomputed from the first beat on every move, so going back is exact.
+- Badges and drawings in `custom` must carry the flag of what they belong to (`vis()`), or they
+  show while their box is hidden and in the compare clones.
+- `window.__deck` exposes `go`, `beats`, `idx`, `issues` for testing.
 
 ## Reuse notes
 
-Floating UI positions popovers (vendored, MIT). Vazirmatn is the font (OFL). Arrows come from the
-arch-relations router. GSAP was rejected: not available offline here, and the flag state model
-needs only CSS transitions plus a small rAF loop for the camera and particles.
+Floating UI positions plain popovers, animated ones are centred. Vazirmatn is the font. Arrows
+come from the arch-relations router. Figures are SVG with SMIL, so no library and no network.
+GSAP was rejected: not available offline, and CSS transitions plus a small rAF loop are enough.

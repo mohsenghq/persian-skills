@@ -72,7 +72,7 @@ relations end to end and lights each component named in a hop when it arrives.
 | `cam` | `[x, y, w, h]` viewBox, close to 16:9. Eased over 1.5 s on scene change |
 | `beats` | `[{ on: [...], off: [...] }]` one per click. Flags persist across scenes until turned off |
 | `focus` | focus keys kept bright, everything else with a `k` is dimmed |
-| `notes` | `{ x, y, from, title, note, tech, arch, risk, riskTitle, riskFirst, table, tableHead, wide, terms }`. A "!" icon at x, y, active from beat `from` of the scene. `wide: 1` for a popover with a table. `riskFirst: 1` shows the risk list right after the note, for a popover whose point is the risks. `terms` adds glossary terms the text does not contain, or repeats one outside its first scene |
+| `notes` | `{ x, y, from, title, note, tech, arch, risk, riskTitle, riskFirst, table, tableHead, wide, terms, anim }`. A "!" icon at x, y, active from beat `from` of the scene. `wide: 1` for a popover with a table. `riskFirst: 1` shows the risk list right after the note, for a popover whose point is the risks. `terms` adds glossary terms the text does not contain, or repeats one outside its first scene. `anim: ['key', ...]` adds animated figures from `anims.js` beside the text, and the popover opens centred and wide |
 | `presenter` | speaker note, toggled with the N key |
 
 ## compare, card, decisions
@@ -92,6 +92,15 @@ tech, arch, risk, table, terms). A term is explained only in the notes of the fi
 popovers mention it, so later popovers stay short. To repeat it later, list it in that note's
 `terms`. A Latin `match` is a whole word, case sensitive. A Persian `match` is a substring. Two
 entries with the same explanation show once.
+
+## anims.js
+
+`window.DECK_ANIMS = { key: function () { return { title, svg, cap }; } }`. A function may return
+an array of figures. `deck.anims` overrides the global when set. Each figure renders as
+`figure.anim` with `.at` (title), the SVG and `.ac` (caption). Helpers in the template:
+`an(attr, values, keyTimes, T)`, `vis(t0, t1, T)` (visible between two loop fractions),
+`draw(len, t0, t1, T)` (stroke reveal), `tx`, `ltr`, `line`, `box`, `dot`, `poly`, `plen`, `rng`,
+`gauss`. Use a different marker id per figure (the `svg(body, h, id)` helper does this).
 
 ## hooks
 
