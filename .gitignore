@@ -10,6 +10,7 @@
 !/persian-archify/
 # toobatech-proposal stays local only, never publish
 !/persian-latex-formatting/
+!/cinematic-deck/
 !README.md
 !.gitignore
 

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>deck</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="hdr" class="swap">
+      <div class="kicker"><span class="bar"></span><span id="kick"></span></div>
+      <h1 id="h1"></h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <div class="brand"></div>
+  </header>
+
+  <main id="stage">
+    <svg id="map" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="opt-card"></div>
+
+    <section class="overlay" id="ov-title">
+      <div class="big"></div>
+      <div class="sub"></div>
+      <div class="meta"></div>
+      <div class="hint"></div>
+    </section>
+
+    <section class="overlay" id="ov-compare">
+      <div class="cmp-view" id="cmp-view">
+        <div class="cmp-handle" id="cmp-handle"></div>
+        <span class="cmp-lbl b"></span>
+        <span class="cmp-lbl a"></span>
+      </div>
+      <div class="cmp-table" id="cmp-table"></div>
+    </section>
+
+    <section class="overlay" id="ov-decide">
+      <div class="cards" id="cards"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div id="chips"></div>
+    <div class="spacer"></div>
+    <button class="navb" id="bprev">›</button>
+    <button class="navb" id="bnext">‹</button>
+  </footer>
+</div>
+
+<div id="pop"></div>
+<div id="presenter"></div>
+
+<script src="../vendor/floating-ui.core.umd.min.js"></script>
+<script src="../vendor/floating-ui.dom.umd.min.js"></script>
+<script src="deck.js"></script>
+<script src="router.js"></script>
+<script src="routes.js"></script>
+<script src="engine.js"></script>
+</body>
+</html>
