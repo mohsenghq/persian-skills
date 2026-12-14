@@ -9,7 +9,7 @@
   var WW = W.w || 1600, WH = W.h || 900;
   var L = Object.assign({
     part: 'بخش {n} از {t}', note: 'نکته', tech: 'تکنیک', arch: 'جایگاه در معماری', risk: 'ریسک‌ها',
-    close: 'بستن', decision: 'تصمیم {n}', rec: 'پیشنهاد', topic: 'موضوع', hint: 'برای شروع کلیک کنید یا کلید فاصله را بزنید',
+    close: 'بستن', gloss: 'این اصطلاحات یعنی چه', decision: 'تصمیم {n}', rec: 'پیشنهاد', topic: 'موضوع', hint: 'برای شروع کلیک کنید یا کلید فاصله را بزنید',
     tableHead: ['تکنیک', 'کار', 'معادل ساده']
   }, M.labels || {});
   var DIG = '۰۱۲۳۴۵۶۷۸۹';
@@ -498,11 +498,35 @@
       el('circle', { 'class': 'hit', r: 16 }, ic);
       el('circle', { 'class': 'dot', r: 9 }, ic);
       el('text', { x: 0, y: 4.2, 'text-anchor': 'middle' }, ic, '!');
-      ic.addEventListener('click', function (ev) { ev.stopPropagation(); openPop(ic, n); });
+      ic.addEventListener('click', function (ev) { ev.stopPropagation(); openPop(ic, n, si); });
+    });
+  }
+  /* glossary: terms explained at the end of a popover. Each term is explained in the notes of the
+     first scene whose popovers mention it, and again wherever a note lists it in n.terms */
+  function termsIn(n) {
+    var parts = [n.title].concat(n.note || [], n.tech || [], n.arch || [], n.risk || [], n.terms || []);
+    (n.table || []).forEach(function (r) { parts = parts.concat(r); });
+    var text = parts.join(' ');
+    return (D.glossary || []).filter(function (e) {
+      return /^[\x00-\x7f]+$/.test(e[0])
+        ? new RegExp('(^|[^A-Za-z0-9_-])' + e[0].replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + '($|[^A-Za-z0-9_-])').test(text)
+        : text.indexOf(e[0]) >= 0;
+    });
+  }
+  var HOME = {};
+  SC.forEach(function (s, si) {
+    (s.notes || []).forEach(function (n) { termsIn(n).forEach(function (e) { if (HOME[e[2]] === undefined) HOME[e[2]] = si; }); });
+  });
+  function glossFor(n, si) {
+    var extra = termsIn({ title: '', terms: n.terms || [] }).map(function (e) { return e[2]; }), seen = {};
+    return termsIn(n).filter(function (e) {
+      if (seen[e[2]] || (HOME[e[2]] !== si && extra.indexOf(e[2]) < 0)) return false;
+      seen[e[2]] = 1;
+      return true;
     });
   }
   function li(arr) { return '<ul>' + arr.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>'; }
-  function openPop(ic, n) {
+  function openPop(ic, n, si) {
     if (activeIc === ic) { closePop(); return; }
     closePop();
     activeIc = ic; ic.classList.add('active');
@@ -512,10 +536,14 @@
         return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
       }).join('') + '</table>';
     }
+    var riskHtml = n.risk ? '<div class="sec r"><b>' + (n.riskTitle || L.risk) + '</b>' + li(n.risk) + '</div>' : '';
     if (n.note) h += '<div class="sec"><b>' + L.note + '</b>' + li(n.note) + '</div>';
+    if (n.riskFirst) h += riskHtml;
     if (n.tech) h += '<div class="sec t"><b>' + L.tech + '</b>' + li(n.tech) + '</div>';
     if (n.arch) h += '<div class="sec a"><b>' + L.arch + '</b>' + li(n.arch) + '</div>';
-    if (n.risk) h += '<div class="sec r"><b>' + (n.riskTitle || L.risk) + '</b>' + li(n.risk) + '</div>';
+    if (!n.riskFirst) h += riskHtml;
+    var gl = glossFor(n, si);
+    if (gl.length) h += '<div class="sec g"><b>' + L.gloss + '</b><ul>' + gl.map(function (e) { return '<li><span class="gt">' + e[1] + '</span> ' + e[2] + '</li>'; }).join('') + '</ul></div>';
     pop.innerHTML = h;
     pop.classList.toggle('wide', !!n.wide);
     pop.querySelector('.x').addEventListener('click', function (e) { e.stopPropagation(); closePop(); });

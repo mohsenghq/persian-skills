@@ -74,6 +74,13 @@ const zoneOf = pt => (W.zones || []).filter(z => z.gate !== false && pt[0] >= z.
     if (z && z !== za && z !== zb) warn.push(`rel ${e.id}: passes through zone ${z.id}, which is neither its source nor its target`);
   }
 });
+/* glossary: entries no popover uses, and note terms with no glossary entry */
+const notesAll = []; D.scenes.forEach(s => (s.notes || []).forEach(n => notesAll.push(n)));
+const noteText = n => [n.title].concat(n.note || [], n.tech || [], n.arch || [], n.risk || [], n.terms || [], ...(n.table || [])).join(' ');
+const allText = notesAll.map(noteText).join(' ');
+const gm = m => /^[\x00-\x7f]+$/.test(m) ? t => new RegExp('(^|[^A-Za-z0-9_-])' + m.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&') + '($|[^A-Za-z0-9_-])').test(t) : t => t.indexOf(m) >= 0;
+(D.glossary || []).forEach(e => { if (!gm(e[0])(allText)) warn.push(`glossary ${e[1]}: no popover mentions it`); });
+notesAll.forEach(n => (n.terms || []).forEach(t => { if (!(D.glossary || []).some(e => gm(e[0])(t))) err.push(`note "${n.title}": term ${t} has no glossary entry`); }));
 warn.forEach(w => console.log('warning:', w));
 console.log('issues', err);
 process.exit(err.length ? 1 : 0);

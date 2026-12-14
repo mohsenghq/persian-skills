@@ -112,7 +112,7 @@ window.DECK = {
       beats: [{ on: ['base', 'inet'], off: ['title'] }, { on: ['risk'] }, { on: ['flat'] }],
       notes: [
         { x: 505, y: 255, from: 1, title: 'ریسک اصلی',
-          note: ['اگر یک سرور آلوده شود، نسخه‌های پشتیبان هم رمز یا حذف می‌شوند.'],
+          note: ['اگر یک سرور به باج‌افزار آلوده شود، نسخه‌های پشتیبان هم رمز یا حذف می‌شوند.'],
           tech: ['دسترسی نوشتن روی مقصد پشتیبان از همه سرورها باز است.'],
           arch: ['پشتیبان و تولید در یک VLAN هستند.'] }
       ],
@@ -141,7 +141,8 @@ window.DECK = {
           note: ['حتی مدیر سیستم تا پایان دوره نگهداری نمی‌تواند نسخه را حذف کند.'],
           tech: ['S3 Object Lock در حالت compliance.'],
           risk: ['اگر ساعت سرور دستکاری شود، دوره نگهداری زودتر تمام می‌شود.', 'حجم ذخیره‌سازی بیشتری لازم است.'],
-          riskTitle: 'محدودیت‌ها' }
+          riskTitle: 'محدودیت‌ها',
+          riskFirst: 1 }
       ] },
 
     { short: 'نسخه آفلاین',
@@ -152,7 +153,7 @@ window.DECK = {
       focus: ['bk', 'off'],
       notes: [
         { x: 1075, y: 545, from: 1, title: 'گزینه الف: USB دستی', note: ['هفته‌ای یک بار، با حضور دو نفر.'] },
-        { x: 1110, y: 545, from: 2, title: 'گزینه ب: انتقال یک‌طرفه', note: ['خودکار، بدون مسیر برگشت.'] }
+        { x: 1110, y: 545, from: 2, title: 'گزینه ب: انتقال یک‌طرفه', note: ['خودکار، بدون مسیر برگشت.'], terms: ['VLAN'] }
       ] },
 
     { short: 'معماری نهایی',
@@ -176,6 +177,17 @@ window.DECK = {
   decisions: [
     { q: 'روش انتقال نسخه آفلاین', opts: ['گزینه الف: USB دستی', 'گزینه ب: انتقال یک‌طرفه'], rec: -1 },
     { q: 'تناوب', opts: [['دوره‌ای', 'نمونه: هر شب ساعت ۲'], ['بر اساس حجم', 'نمونه: هر ۱۰۰ گیگابایت']], rec: -1, note: 'قابل ترکیب' }
+  ],
+
+  /* plain explanations of technical terms. [match, label, explanation]. A popover lists, at its
+     end, the terms found in its own text, but only in the first scene whose popovers mention the
+     term. A note can repeat one elsewhere with terms: ['VLAN']. Latin matches are whole words. */
+  glossary: [
+    ['VLAN', 'VLAN', 'تقسیم یک شبکه فیزیکی به چند شبکه منطقی جدا، بدون کابل‌کشی جدید.'],
+    ['ACL', 'ACL', 'فهرست قوانین اجازه یا منع ارتباط بر اساس مبدا، مقصد و پورت.'],
+    ['S3 Object Lock', 'S3 Object Lock', 'قابلیتی که حذف یا تغییر فایل را تا تاریخ مشخص، حتی برای مدیر سیستم، ناممکن می‌کند.'],
+    ['compliance', 'compliance', 'حالت سخت‌گیرانه Object Lock که هیچ حسابی نمی‌تواند آن را لغو کند.'],
+    ['باج‌افزار', 'باج‌افزار', 'بدافزاری که فایل‌ها را رمز می‌کند و برای بازگرداندن آن‌ها پول می‌خواهد.']
   ],
 
   /* optional hook for drawings the generic parts cannot express. api: el, g, txt, sym, colors,

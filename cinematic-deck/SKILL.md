@@ -15,7 +15,7 @@ hides behind small "!" icons that open a popover. The output is one offline HTML
 Everything content specific lives in one file, `src/deck.js`. The engine never changes per deck.
 
 ```
-template/src/deck.js      the content: meta, world (map), flows, tours, scenes, compare, card, decisions
+template/src/deck.js      the content: meta, world (map), flows, tours, scenes, compare, card, decisions, glossary
 template/src/engine.js    generic engine (flags, camera, particles, tours, popovers, overlays, keys)
 template/src/router.js    arch-relations router: orthogonal edge-to-edge arrows with validation
 template/src/routes.js    routes every relation of the deck, fills window.ROUTES and ISS
@@ -134,6 +134,12 @@ to a public host unless the user asks.
   technique / job / plain-language equivalent. When the plan accepts a compromise (software
   instead of hardware, manual instead of automatic), list its risks as `risk` with a clear
   `riskTitle` («اگر سخت‌افزار نداشته باشیم»), plus the compensating controls in `tech`.
+- Explain every technical term the audience may not know (a tool name, an acronym, a protocol)
+  in `glossary`, in one plain line: what it is and why it matters here. The engine adds the
+  explanations at the end of the popovers. Repeat a key term with `terms` where it matters again.
+- A popover that exists to show the risks of a choice sets `riskFirst: 1`, and it must be
+  visible from the first beat of its scene, next to the thing it is about. Risks hidden in the
+  last beat of another popover are missed.
 - No "why it matters" or motivation scene unless asked. Show the final target state, not phases.
 - Decisions the client must make go on decision cards at the end. Options can carry an example.
 - Keep the audience non-technical in the title and sentence, technical in the popovers.

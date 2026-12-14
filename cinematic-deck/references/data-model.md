@@ -1,6 +1,6 @@
 # deck.js data model
 
-`window.DECK = { meta, world, flows, tours, scenes, compare, card, decisions, under, custom }`
+`window.DECK = { meta, world, flows, tours, scenes, compare, card, decisions, glossary, under, custom }`
 
 Common fields on every drawable item:
 
@@ -22,7 +22,7 @@ centre). `frames`, `zones`, `panels`, `guards`, `marks` of type `dashrect` and `
 | `title`, `subtitle`, `meta` | title overlay lines. `title` is also the browser tab title |
 | `brand` | lines in the top-left corner (client, contractor) |
 | `lang`, `dir`, `digits` | `fa`, `rtl`, `fa` by default. `digits: 'latin'` keeps 0-9 |
-| `labels` | override UI words: `part` («بخش {n} از {t}»), `note`, `tech`, `arch`, `risk`, `decision`, `rec`, `topic`, `hint`, `tableHead` |
+| `labels` | override UI words: `part` («بخش {n} از {t}»), `note`, `tech`, `arch`, `risk`, `gloss`, `decision`, `rec`, `topic`, `hint`, `tableHead` |
 
 ## world
 
@@ -72,7 +72,7 @@ relations end to end and lights each component named in a hop when it arrives.
 | `cam` | `[x, y, w, h]` viewBox, close to 16:9. Eased over 1.5 s on scene change |
 | `beats` | `[{ on: [...], off: [...] }]` one per click. Flags persist across scenes until turned off |
 | `focus` | focus keys kept bright, everything else with a `k` is dimmed |
-| `notes` | `{ x, y, from, title, note, tech, arch, risk, riskTitle, table, tableHead, wide }`. A "!" icon at x, y, active from beat `from` of the scene. `wide: 1` for a popover with a table |
+| `notes` | `{ x, y, from, title, note, tech, arch, risk, riskTitle, riskFirst, table, tableHead, wide, terms }`. A "!" icon at x, y, active from beat `from` of the scene. `wide: 1` for a popover with a table. `riskFirst: 1` shows the risk list right after the note, for a popover whose point is the risks. `terms` adds glossary terms the text does not contain, or repeats one outside its first scene |
 | `presenter` | speaker note, toggled with the N key |
 
 ## compare, card, decisions
@@ -83,6 +83,15 @@ relations end to end and lights each component named in a hop when it arrives.
   (option A against option B). First row is the header.
 - `decisions: [{ q, opts, rec, note }]` cards on the `decide` overlay. `opts` items are strings
   or `[option, example]`. `rec` is the index of the proposed option or `-1` for none.
+
+## glossary
+
+`glossary: [[match, label, explanation], ...]` plain one-line explanations of technical terms.
+Every popover ends with a section that explains the terms found in its own text (title, note,
+tech, arch, risk, table, terms). A term is explained only in the notes of the first scene whose
+popovers mention it, so later popovers stay short. To repeat it later, list it in that note's
+`terms`. A Latin `match` is a whole word, case sensitive. A Persian `match` is a substring. Two
+entries with the same explanation show once.
 
 ## hooks
 
