@@ -93,6 +93,13 @@ popovers mention it, so later popovers stay short. To repeat it later, list it i
 `terms`. A Latin `match` is a whole word, case sensitive. A Persian `match` is a substring. Two
 entries with the same explanation show once.
 
+## theme
+
+`src/theme.js` (generated) adds `html.light` from `?theme=`, localStorage `deck-theme` or the
+footer button `#themeb` and key T, exposes `window.deckTheme.set(light)` and `.toggle()`, and
+fires `deck:theme` on `document`. The light rules are generated into style.css by
+`scripts/theme-light.py`.
+
 ## anims.js
 
 `window.DECK_ANIMS = { key: function () { return { title, svg, cap }; } }`. A function may return

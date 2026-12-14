@@ -28,6 +28,7 @@ scripts/new-deck.sh DIR   copy the template into a new project
 scripts/check.js DIR      static check: routes, ids, flags, overlaps, cameras (no browser)
 scripts/check-text.py F   banned characters in prose
 scripts/build.py DIR [N]  inline everything into DIR/dist/N (default presentation.html)
+scripts/theme-light.py DIR  (re)generate the light theme block in style.css and src/theme.js
 references/data-model.md  every field of deck.js and anims.js
 ```
 
@@ -104,6 +105,31 @@ rename the section labels in `meta.labels` when the deck needs other words.
 - Tags name the technology in one to three words where it appears. Not on boxes or zone names.
 - Particles show what moves. A `chain` flow follows a whole path, `lose` shows packet loss.
 
+## Dark and light theme
+
+Every deck has both. Dark is the default (cinematic on a projector in a dim room), light is for
+bright rooms, printing and screenshots in documents. The footer has a sun and moon button, key
+`T` toggles, `?theme=light` opens in light, and the choice is remembered in localStorage.
+
+- Write colours for the dark theme only. Then run `python3 $SK/scripts/theme-light.py <dir>`.
+  It repeats every CSS rule that sets a colour under `html.light` with the light counterpart
+  and adds attribute overrides (`[fill="#..."]`, `[stroke=...]`, `[stop-color=...]`) for every
+  colour the scripts write into SVG, so arrows, particles, custom drawings and figures follow.
+- Run it again after any colour change. The generated block sits between `LIGHT-BEGIN` and
+  `LIGHT-END` at the end of style.css: never edit inside it. To tune a light colour, add the
+  dark hex and its light value to `PALETTE` in the script; unknown colours go through an HSL
+  rule (dark surfaces become near white, pale text becomes dark ink of the same hue, accents
+  get darker so they keep contrast on white).
+- The light palette: background #eef2f7, boxes white with #b4c1d4 borders, ink #132038, and
+  accents darkened (blue #1f6fd1, green #0d9466, amber #b8760a, red #d42c45, violet #7646d6).
+  Tinted fills (tags, pills, badges) become pale tints with dark text of the same hue.
+- Colours set through `element.style` in JS are not covered: set them as SVG attributes or
+  CSS classes. The particle glow filter is turned off in light mode.
+- Review both themes: at least one map scene, one popover with figures and every overlay.
+  A `deck:theme` event fires on switch for custom code that must redraw.
+- An older deck without the generator: copy `scripts/theme-light.py` usage as is, it only
+  needs `src/style.css`, `src/*.js` and `src/index.html`, then rebuild.
+
 ## Animated figures in popovers
 
 A popover with `anim: ['key', ...]` opens centred with two columns: text on one side, the
@@ -164,6 +190,7 @@ for (var i = n - 1; i >= 0; i--) { __deck.go(i); await new Promise(r => setTimeo
 
 - Screenshot the last beat of every scene at 1280 x 720. Look for cut zones, overlapping text,
   a two-line footer, empty areas inside a camera.
+- Toggle the theme (`deckTheme.toggle()`) and repeat a few screenshots in light mode.
 - Open every popover once (dispatch a click on `.note-ic.on`), confirm the figures attach, and
   screenshot a few mid-loop.
 
