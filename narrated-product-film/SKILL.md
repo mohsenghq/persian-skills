@@ -22,6 +22,42 @@ Build professional Persian (RTL) product-intro films: narration-driven storyboar
 7. **Audio**: synthesized music bed (numpy script, section energy map matched to chapters), sidechain ducking keyed by the VO, SFX stem (whooshes at cuts, ticks at overlay cues, chimes on hot pills), two-pass `loudnorm I=-14 TP=-1.0` then `aresample=48000`.
 8. **Assembly**: concat scene clips (`-c copy` via concat demuxer), mux the mix (`aac 192k`), `-movflags +faststart`, then verify duration/fps/frames and loudness (ebur128) and spot-check frames with a contact sheet.
 
+## Interactive full-screen mode (live-site film)
+
+When the user rejects the screenshot+text style and wants the real app shown full screen,
+clicks and highlights synced to the narration, with no browser chrome and no visible URL,
+use this variant instead of the scene renderer above.
+
+1. **One continuous take per chapter** (`record_takes.py`), Playwright `page.screencast`
+   API, system chrome (`executable_path=/usr/bin/google-chrome`). Record at viewport
+   1920x1080, `device_scale_factor=1`, `screencast.start(size={"width":1920,"height":1080},
+   fps=60)`. The screencast captures at CSS-pixel size and ignores dsf headroom, so do not
+   expect a larger source for zoom. A 2400x1350 viewport fills the frame but crops the RTL
+   sidebar when trimmed to 1080p, so record at the exact output size and keep motion static.
+2. **Pacing to the narration**: `film_spec.py` holds per-chapter `t0/t1` (absolute VO seconds)
+   and an action list `(kind, t, ...)`. The recorder sleeps between actions so each lands on
+   its VO beat. Actions: `goto`, `scroll`, `ring` (focus ring with dim), `click`, `type`,
+   `click_text`, `wait_stream` (assistant textarea enabled and send disabled), `open_file`,
+   `portal` (splice a local customer-portal page mid-take), `cancel_*`.
+3. **Cursor and highlight**: `show_actions(cursor="pointer", style={point,highlight,title})`
+   draws the animated pointer; decorations are `pointer-events:none`. The focus ring is a
+   fixed div with a `box-shadow` glow plus a `0 0 0 6000px rgba(...)` dim outside it.
+4. **Text on screen**: only an intro card (~4 s) and outro card (~5 s) rendered from the
+   design kit at `device_scale_factor=1` (dsf 1.5 inflates the PNG and the concat to 2880x1620).
+   No mid-film text panels. Never show the site URL anywhere, including the cards.
+5. **Post** (`post_film.py`): keep the take static (scale to 1920x1080, no crop) so the whole
+   RTL UI stays in frame, soft 0.35 s fades bridge chapter joins. `assemble_film.py` concats
+   intro + chapters + outro with `-c copy`. Audio: delay the VO by the intro length, extend
+   and duck the music, whoosh at chapter boundaries, two-pass `loudnorm I=-14 TP=-1`, mux `aac 192k`.
+
+Gotchas found the hard way:
+
+- Tuple layout `(kind, t, arg0, ...)`: read args from index 2, never index 1, or `goto` gets a float and `type` gets a selector.
+- `page.screencast` size is fixed at `start()`; changing viewport later does not resize it.
+- Dataset file lists are hidden behind the `بارگذاری فایل` toggle; the preview opens from the row's first action button (the last is delete).
+- Assistant send button stays disabled until the textarea has content; `wait_stream` must poll `textarea enabled && send disabled`.
+- Run all takes inside tmux; daemon restarts kill background shells. Re-record a chapter by deleting its webm and rerunning `record_takes.py <ch>`.
+
 ## Film look (dark navy cinematic)
 
 - Stage: `#060C1A` gradient with blue/cyan radial glows and a faint masked grid.
