@@ -11,6 +11,7 @@
 # toobatech-proposal stays local only, never publish
 !/persian-latex-formatting/
 !/cinematic-deck/
+!/narrated-product-film/
 !README.md
 !.gitignore
 
